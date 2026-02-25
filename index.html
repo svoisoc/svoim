@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Свои · адаптивная версия</title>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        
+        body {
+            background: #edeef0;
+            min-height: 100vh;
+        }
+        
+        /* ========== ШАПКА (общая) ========== */
+        .header {
+            background: #4a76a8;
+            background: linear-gradient(to bottom, #5d8cbb, #3a6a9e);
+            height: 48px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+        }
+        
+        .header-title {
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
+        }
+        
+        .header-search {
+            display: flex;
+            gap: 0.5rem;
+            flex: 1;
+            max-width: 400px;
+            margin: 0 1rem;
+        }
+        
+        .header-search input {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border: 1px solid #2a4e76;
+            border-radius: 20px;
+            background: white;
+            outline: none;
+        }
+        
+        .header-search button {
+            background: #2a4e76;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        
+        /* ========== КОМПЬЮТЕРНАЯ ВЕРСИЯ ========== */
+        @media (min-width: 769px) {
+            .container {
+                max-width: 1400px;
+                margin: 48px auto 0;
+                display: flex;
+                min-height: calc(100vh - 48px);
+            }
+            
+            .sidebar {
+                width: 260px;
+                background: white;
+                border-right: 1px solid #d0d9e0;
+                position: fixed;
+                top: 48px;
+                bottom: 0;
+                overflow-y: auto;
+            }
+            
+            .profile-mini {
+                padding: 1.5rem 1rem;
+                text-align: center;
+                border-bottom: 1px solid #e7edf3;
+            }
+            
+            .avatar {
+                width: 80px;
+                height: 80px;
+                margin: 0 auto 0.8rem;
+                border: 2px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+                cursor: pointer;
+            }
+            
+            .avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .avatar span {
+                font-size: 2rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .name {
+                font-weight: bold;
+                color: #2a4e76;
+                font-size: 1.1rem;
+            }
+            
+            .handle {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+                margin-top: 0.2rem;
+            }
+            
+            .menu {
+                list-style: none;
+                padding: 0.5rem 0;
+            }
+            
+            .menu-item {
+                padding: 0.8rem 1.2rem;
+                cursor: pointer;
+                color: #2a4e76;
+                border-left: 3px solid transparent;
+                text-transform: none;
+                font-size: 1rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            
+            .menu-item:hover {
+                background: #f0f5fa;
+            }
+            
+            .menu-item.active {
+                background: #e1ebf7;
+                border-left-color: #4a76a8;
+                font-weight: bold;
+            }
+            
+            .badge {
+                background: #f44336;
+                color: white;
+                border-radius: 12px;
+                padding: 0.2rem 0.6rem;
+                font-size: 0.75rem;
+                font-weight: bold;
+            }
+            
+            .content {
+                flex: 1;
+                margin-left: 260px;
+                padding: 1.5rem;
+            }
+            
+            .content-card {
+                background: white;
+                border-radius: 4px;
+                border: 1px solid #d0d9e0;
+                padding: 1.5rem;
+                min-height: 500px;
+            }
+            
+            .content-header {
+                font-size: 1.3rem;
+                color: #2a4e76;
+                font-weight: bold;
+                padding-bottom: 0.8rem;
+                border-bottom: 1px solid #e7edf3;
+                margin-bottom: 1.5rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .section {
+                display: none;
+            }
+            
+            .section.active {
+                display: block;
+            }
+            
+            .settings-btn {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 0.9rem;
+            }
+            
+            .danger-btn {
+                background: #a64242;
+                color: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 0.9rem;
+            }
+            
+            .profile-info {
+                display: flex;
+                gap: 2rem;
+                align-items: flex-start;
+                margin-bottom: 2rem;
+            }
+            
+            .profile-avatar {
+                max-width: 200px;
+                max-height: 200px;
+                border: 3px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+            }
+            
+            .profile-avatar.portrait {
+                width: 150px;
+                height: 200px;
+            }
+            
+            .profile-avatar.square {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .profile-avatar.landscape {
+                width: 200px;
+                height: 150px;
+            }
+            
+            .profile-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .profile-avatar span {
+                font-size: 4rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .profile-details {
+                flex: 1;
+            }
+            
+            .profile-details h2 {
+                font-size: 2rem;
+                color: #2a4e76;
+                margin-bottom: 0.5rem;
+            }
+            
+            .profile-id {
+                color: #6f7d8c;
+                margin-bottom: 1rem;
+                font-size: 1.1rem;
+            }
+            
+            .profile-bio {
+                background: #f5f7f8;
+                border: 1px solid #d0d9e0;
+                border-radius: 8px;
+                padding: 1rem;
+                margin: 1rem 0;
+                color: #2a4e76;
+            }
+            
+            .profile-bio.empty {
+                color: #6f7d8c;
+                font-style: italic;
+            }
+            
+            .profile-bio-title {
+                font-weight: bold;
+                margin-bottom: 0.5rem;
+                color: #2a4e76;
+            }
+            
+            .profile-actions {
+                margin: 1rem 0;
+            }
+            
+            .profile-actions button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                margin-right: 0.5rem;
+                margin-bottom: 0.5rem;
+                cursor: pointer;
+                font-size: 0.9rem;
+            }
+            
+            .profile-actions button.danger {
+                background: #a64242;
+            }
+            
+            .profile-actions button.success {
+                background: #4caf50;
+            }
+            
+            .stats {
+                display: flex;
+                gap: 2rem;
+                margin-top: 1rem;
+            }
+            
+            .stat {
+                text-align: center;
+            }
+            
+            .stat-value {
+                font-size: 1.2rem;
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .stat-label {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+            }
+            
+            .profile-posts {
+                margin-top: 2rem;
+                border-top: 1px solid #e7edf3;
+                padding-top: 1.5rem;
+            }
+            
+            .profile-posts h3 {
+                color: #2a4e76;
+                margin-bottom: 1rem;
+            }
+            
+            .profile-post {
+                display: flex;
+                gap: 1rem;
+                padding: 1rem 0;
+                border-bottom: 1px solid #e7edf3;
+            }
+            
+            .profile-post-avatar {
+                width: 40px;
+                height: 40px;
+                border: 2px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+                cursor: pointer;
+            }
+            
+            .profile-post-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .profile-post-avatar span {
+                font-size: 1.1rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .profile-post-content {
+                flex: 1;
+            }
+            
+            .profile-post-header {
+                display: flex;
+                gap: 0.5rem;
+                margin-bottom: 0.3rem;
+            }
+            
+            .profile-post-author {
+                font-weight: bold;
+                color: #2a4e76;
+                cursor: pointer;
+            }
+            
+            .profile-post-author:hover {
+                text-decoration: underline;
+            }
+            
+            .profile-post-date {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+            }
+            
+            .profile-post-text {
+                color: #000000;
+                line-height: 1.4;
+                margin-bottom: 0.5rem;
+            }
+            
+            .profile-post-image {
+                max-width: 100%;
+                max-height: 300px;
+                border-radius: 8px;
+                margin-top: 0.5rem;
+            }
+            
+            .profile-post-image img {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+                object-fit: contain;
+                border-radius: 8px;
+            }
+            
+            .post-actions {
+                display: flex;
+                gap: 1rem;
+                margin-top: 0.5rem;
+            }
+            
+            .like-btn {
+                background: none;
+                border: none;
+                color: #6f7d8c;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+                font-size: 0.9rem;
+            }
+            
+            .like-btn.liked {
+                color: #f44336;
+            }
+            
+            .comment-btn {
+                background: none;
+                border: none;
+                color: #6f7d8c;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+                font-size: 0.9rem;
+            }
+            
+            .friend-tabs {
+                display: flex;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+                border-bottom: 1px solid #e7edf3;
+            }
+            
+            .friend-tab {
+                padding: 0.5rem 1rem;
+                cursor: pointer;
+                color: #6f7d8c;
+            }
+            
+            .friend-tab.active {
+                color: #4a76a8;
+                font-weight: bold;
+                border-bottom: 2px solid #4a76a8;
+            }
+            
+            .friend-card {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 1rem;
+                border-bottom: 1px solid #e7edf3;
+                cursor: pointer;
+            }
+            
+            .friend-card:hover {
+                background: #f5f7f8;
+            }
+            
+            .friend-card-avatar {
+                width: 50px;
+                height: 50px;
+                border: 2px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+            }
+            
+            .friend-card-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .friend-card-avatar span {
+                font-size: 1.3rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .friend-card-info {
+                flex: 1;
+            }
+            
+            .friend-card-name {
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .friend-card-handle {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+            }
+            
+            .friend-card-actions button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.3rem 1rem;
+                border-radius: 4px;
+                margin-left: 0.5rem;
+                cursor: pointer;
+            }
+            
+            .friend-card-actions button.danger {
+                background: #a64242;
+            }
+            
+            .friend-card-actions button.success {
+                background: #4caf50;
+            }
+            
+            .modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 1000;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .modal.active {
+                display: flex;
+            }
+            
+            .modal-content {
+                background: white;
+                border-radius: 8px;
+                width: 90%;
+                max-width: 500px;
+                padding: 2rem;
+                max-height: 80vh;
+                overflow-y: auto;
+                position: relative;
+            }
+            
+            .modal-close {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+                font-size: 1.5rem;
+                cursor: pointer;
+                color: #6f7d8c;
+                background: none;
+                border: none;
+                width: 30px;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+            }
+            
+            .modal-close:hover {
+                background: #e7edf3;
+            }
+            
+            .modal-content h3 {
+                color: #2a4e76;
+                margin-bottom: 1.5rem;
+                padding-right: 30px;
+            }
+            
+            .modal-field {
+                margin-bottom: 1.5rem;
+            }
+            
+            .modal-field label {
+                display: block;
+                margin-bottom: 0.5rem;
+                color: #2a4e76;
+                font-weight: bold;
+            }
+            
+            .modal-field input {
+                width: 100%;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 4px;
+                font-size: 1rem;
+            }
+            
+            .modal-field textarea {
+                width: 100%;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 4px;
+                resize: vertical;
+                min-height: 100px;
+            }
+            
+            .modal-field select {
+                width: 100%;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 4px;
+            }
+            
+            .modal-field input[type="file"] {
+                padding: 0.3rem;
+            }
+            
+            .avatar-preview {
+                width: 150px;
+                height: 150px;
+                border: 2px solid #4a76a8;
+                margin: 0.5rem 0;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+            }
+            
+            .avatar-preview img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .avatar-preview span {
+                font-size: 3rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .modal-buttons {
+                display: flex;
+                gap: 1rem;
+                justify-content: flex-end;
+                margin-top: 2rem;
+            }
+            
+            .modal-buttons button {
+                padding: 0.7rem 1.5rem;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .modal-save {
+                background: #4a76a8;
+                color: white;
+            }
+            
+            .modal-cancel {
+                background: #e7edf3;
+                color: #2a4e76;
+            }
+            
+            .group-item {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 1rem;
+                border-bottom: 1px solid #e7edf3;
+                cursor: pointer;
+            }
+            
+            .group-item:hover {
+                background: #f5f7f8;
+            }
+            
+            .group-avatar {
+                width: 50px;
+                height: 50px;
+                background: #4a76a8;
+                color: white;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+                font-weight: bold;
+            }
+            
+            .group-info {
+                flex: 1;
+            }
+            
+            .group-name {
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .group-members {
+                font-size: 0.85rem;
+                color: #6f7d8c;
+            }
+            
+            .group-member-item {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 0.5rem;
+                border-bottom: 1px solid #e7edf3;
+            }
+            
+            .group-member-name {
+                flex: 1;
+            }
+            
+            .admin-badge {
+                background: #ffd700;
+                color: #2a4e76;
+                font-size: 0.7rem;
+                padding: 0.2rem 0.5rem;
+                border-radius: 4px;
+            }
+            
+            .chats-list {
+                max-height: 400px;
+                overflow-y: auto;
+            }
+            
+            .chat-item {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 0.8rem;
+                border-bottom: 1px solid #e7edf3;
+                cursor: pointer;
+            }
+            
+            .chat-item:hover {
+                background: #f0f5fa;
+            }
+            
+            .chat-item.selected {
+                background: #e1ebf7;
+            }
+            
+            .chat-avatar {
+                width: 50px;
+                height: 50px;
+                border: 2px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+            }
+            
+            .chat-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .chat-avatar span {
+                font-size: 1.3rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .chat-info {
+                flex: 1;
+            }
+            
+            .chat-name {
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .chat-last {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+            }
+            
+            .messages {
+                background: #f5f7f8;
+                border: 1px solid #d0d9e0;
+                border-radius: 4px;
+                padding: 1rem;
+                height: 300px;
+                overflow-y: auto;
+                margin: 1rem 0;
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .message {
+                max-width: 70%;
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                margin-bottom: 0.5rem;
+            }
+            
+            .message.incoming {
+                background: white;
+                border: 1px solid #d0d9e0;
+                align-self: flex-start;
+            }
+            
+            .message.outgoing {
+                background: #e1ebf7;
+                border: 1px solid #b3c1cf;
+                margin-left: auto;
+            }
+            
+            .message-image {
+                max-width: 200px;
+                max-height: 200px;
+                border-radius: 8px;
+                margin-top: 0.5rem;
+            }
+            
+            .message-image img {
+                width: 100%;
+                height: auto;
+                max-height: 200px;
+                object-fit: contain;
+                border-radius: 8px;
+            }
+            
+            .message-time {
+                font-size: 0.7rem;
+                color: #6f7d8c;
+                margin-top: 0.2rem;
+                text-align: right;
+            }
+            
+            .chat-input {
+                display: flex;
+                gap: 0.5rem;
+                margin-top: 1rem;
+            }
+            
+            .chat-input input {
+                flex: 1;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 4px;
+            }
+            
+            .chat-input button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0 1.5rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .chat-image-btn {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                width: 50px;
+                height: 50px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 1.2rem;
+            }
+            
+            .post-form {
+                display: flex;
+                gap: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            .post-avatar {
+                width: 50px;
+                height: 50px;
+                border: 2px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+                cursor: pointer;
+            }
+            
+            .post-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .post-avatar span {
+                font-size: 1.3rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .post-input {
+                flex: 1;
+            }
+            
+            .post-input textarea {
+                width: 100%;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 4px;
+                resize: none;
+            }
+            
+            .post-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 0.5rem;
+            }
+            
+            .post-counter {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+            }
+            
+            .post-submit {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.5rem 1.5rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .post-image-btn {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+                margin-right: 0.5rem;
+            }
+            
+            .post-image-preview {
+                max-width: 100px;
+                max-height: 100px;
+                margin-top: 0.5rem;
+                border-radius: 4px;
+            }
+            
+            .post-image-preview img {
+                width: 100%;
+                height: auto;
+                max-height: 100px;
+                object-fit: contain;
+            }
+            
+            .post-item {
+                display: flex;
+                gap: 1rem;
+                padding: 1rem 0;
+                border-bottom: 1px solid #e7edf3;
+            }
+            
+            .post-author {
+                font-weight: bold;
+                color: #2a4e76;
+                cursor: pointer;
+            }
+            
+            .post-author:hover {
+                text-decoration: underline;
+            }
+            
+            .post-date {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+                margin-left: 0.5rem;
+            }
+            
+            .post-text {
+                margin-top: 0.5rem;
+                color: #000000;
+            }
+            
+            .post-image {
+                max-width: 100%;
+                max-height: 300px;
+                border-radius: 8px;
+                margin-top: 0.5rem;
+            }
+            
+            .post-image img {
+                width: 100%;
+                height: auto;
+                max-height: 300px;
+                object-fit: contain;
+                border-radius: 8px;
+            }
+            
+            .comments-modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 1100;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .comments-modal.active {
+                display: flex;
+            }
+            
+            .comments-content {
+                background: white;
+                border-radius: 8px;
+                width: 90%;
+                max-width: 500px;
+                height: 80vh;
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .comments-header {
+                padding: 1rem;
+                border-bottom: 1px solid #e7edf3;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .comments-header h3 {
+                color: #2a4e76;
+            }
+            
+            .close-btn {
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+                color: #6f7d8c;
+            }
+            
+            .comments-list {
+                flex: 1;
+                overflow-y: auto;
+                padding: 1rem;
+            }
+            
+            .comment-item {
+                display: flex;
+                gap: 0.8rem;
+                padding: 0.8rem;
+                border-bottom: 1px solid #e7edf3;
+                cursor: pointer;
+            }
+            
+            .comment-item:hover {
+                background: #f5f7f8;
+            }
+            
+            .comment-avatar {
+                width: 35px;
+                height: 35px;
+                border: 2px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: white;
+            }
+            
+            .comment-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .comment-avatar span {
+                font-size: 1rem;
+                font-weight: bold;
+                color: black;
+            }
+            
+            .comment-content {
+                flex: 1;
+            }
+            
+            .comment-author {
+                font-weight: bold;
+                color: #2a4e76;
+                font-size: 0.9rem;
+                cursor: pointer;
+            }
+            
+            .comment-author:hover {
+                text-decoration: underline;
+            }
+            
+            .comment-text {
+                margin-top: 0.2rem;
+                font-size: 0.95rem;
+                color: #000000;
+            }
+            
+            .comment-image {
+                max-width: 150px;
+                max-height: 150px;
+                border-radius: 8px;
+                margin-top: 0.5rem;
+            }
+            
+            .comment-image img {
+                width: 100%;
+                height: auto;
+                max-height: 150px;
+                object-fit: contain;
+                border-radius: 8px;
+            }
+            
+            .comment-time {
+                font-size: 0.7rem;
+                color: #6f7d8c;
+                margin-top: 0.2rem;
+            }
+            
+            .comment-input-area {
+                padding: 1rem;
+                border-top: 1px solid #e7edf3;
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+            
+            .comment-input-area input[type="text"] {
+                flex: 1;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 4px;
+            }
+            
+            .comment-image-btn {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .comment-send-btn {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0 1.5rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .comment-image-preview {
+                width: 100%;
+                max-width: 100px;
+                max-height: 100px;
+                margin-top: 0.5rem;
+            }
+            
+            .comment-image-preview img {
+                width: 100%;
+                height: auto;
+                max-height: 100px;
+                object-fit: contain;
+                border-radius: 4px;
+            }
+            
+            .logout {
+                margin-top: 2rem;
+                padding: 1rem 1.2rem;
+                border-top: 1px solid #e7edf3;
+            }
+            
+            .logout button {
+                background: #a64242;
+                color: white;
+                border: none;
+                padding: 0.7rem;
+                border-radius: 4px;
+                width: 100%;
+                cursor: pointer;
+            }
+        }
+        
+        /* ========== МОБИЛЬНАЯ ВЕРСИЯ ========== */
+        @media (max-width: 768px) {
+            .container, .sidebar, .content, .menu, .profile-mini, .header {
+                display: none !important;
+            }
+            
+            .mobile-header {
+                background: #4a76a8;
+                background: linear-gradient(to bottom, #5d8cbb, #3a6a9e);
+                height: 48px;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 1rem;
+                color: white;
+            }
+            
+            .mobile-header-title {
+                font-size: 1.4rem;
+                font-weight: bold;
+                text-shadow: 1px 1px 1px rgba(0,0,0,0.3);
+            }
+            
+            .mobile-header-search {
+                display: flex;
+                gap: 0.5rem;
+            }
+            
+            .mobile-header-search input {
+                padding: 0.4rem 0.8rem;
+                border: 1px solid #2a4e76;
+                border-radius: 20px;
+                width: 140px;
+                background: white;
+            }
+            
+            .mobile-header-search button {
+                background: #2a4e76;
+                color: white;
+                border: none;
+                padding: 0.4rem 0.8rem;
+                border-radius: 20px;
+                cursor: pointer;
+            }
+            
+            .mobile-content {
+                margin-top: 48px;
+                margin-bottom: 70px;
+                padding: 1rem;
+            }
+            
+            .mobile-section {
+                display: none;
+            }
+            
+            .mobile-section.active {
+                display: block;
+            }
+            
+            .mobile-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                border-top: 2px solid #4a76a8;
+                display: flex;
+                justify-content: space-around;
+                padding: 0.5rem 0;
+                z-index: 100;
+            }
+            
+            .mobile-nav-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                cursor: pointer;
+                color: #6f7d8c;
+            }
+            
+            .mobile-nav-item.active {
+                color: #4a76a8;
+            }
+            
+            .mobile-nav-icon {
+                font-size: 1.5rem;
+            }
+            
+            .mobile-nav-label {
+                font-size: 0.7rem;
+            }
+            
+            .mobile-profile {
+                background: white;
+                border-radius: 12px;
+                padding: 1.5rem;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+                margin-bottom: 1rem;
+            }
+            
+            .mobile-profile-row {
+                display: flex;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .mobile-profile-avatar {
+                width: 80px;
+                height: 80px;
+                background: #c3d9f0;
+                border: 2px solid #4a76a8;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .mobile-profile-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .mobile-profile-avatar span {
+                font-size: 2rem;
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-profile-info {
+                flex: 1;
+            }
+            
+            .mobile-profile-info h2 {
+                color: #2a4e76;
+                margin-bottom: 0.3rem;
+                font-size: 1.2rem;
+            }
+            
+            .mobile-profile-handle {
+                color: #6f7d8c;
+                font-size: 0.9rem;
+                margin-bottom: 1rem;
+            }
+            
+            .mobile-profile-bio {
+                background: #f5f7f8;
+                border: 1px solid #d0d9e0;
+                border-radius: 8px;
+                padding: 1rem;
+                margin-bottom: 1rem;
+                color: #2a4e76;
+            }
+            
+            .mobile-profile-bio.empty {
+                color: #94a3b8;
+                font-style: italic;
+            }
+            
+            .mobile-profile-actions {
+                margin-bottom: 1rem;
+            }
+            
+            .mobile-profile-actions button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .mobile-profile-stats {
+                display: flex;
+                gap: 2rem;
+            }
+            
+            .mobile-profile-stat {
+                text-align: center;
+            }
+            
+            .mobile-profile-stat-value {
+                font-size: 1.2rem;
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-profile-stat-label {
+                color: #6f7d8c;
+                font-size: 0.8rem;
+            }
+            
+            .mobile-post {
+                background: white;
+                border-radius: 12px;
+                padding: 1rem;
+                margin-bottom: 1rem;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+            
+            .mobile-post-header {
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                margin-bottom: 0.8rem;
+            }
+            
+            .mobile-post-avatar {
+                width: 40px;
+                height: 40px;
+                background: #c3d9f0;
+                border: 2px solid #4a76a8;
+                border-radius: 50%;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+            }
+            
+            .mobile-post-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .mobile-post-avatar span {
+                font-size: 1.2rem;
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-post-author {
+                font-weight: bold;
+                color: #2a4e76;
+                cursor: pointer;
+            }
+            
+            .mobile-post-date {
+                color: #6f7d8c;
+                font-size: 0.8rem;
+                margin-left: auto;
+            }
+            
+            .mobile-post-text {
+                color: #1e293b;
+                margin-bottom: 0.8rem;
+                line-height: 1.4;
+            }
+            
+            .mobile-post-image {
+                max-width: 100%;
+                border-radius: 8px;
+                margin-bottom: 0.8rem;
+            }
+            
+            .mobile-post-image img {
+                width: 100%;
+                border-radius: 8px;
+            }
+            
+            .mobile-post-actions {
+                display: flex;
+                gap: 1.5rem;
+            }
+            
+            .mobile-like-btn, .mobile-comment-btn {
+                background: none;
+                border: none;
+                color: #6f7d8c;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 0.3rem;
+            }
+            
+            .mobile-like-btn.liked {
+                color: #f44336;
+            }
+            
+            .mobile-chat-item {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 1rem;
+                background: white;
+                border-radius: 12px;
+                margin-bottom: 0.5rem;
+                cursor: pointer;
+            }
+            
+            .mobile-chat-avatar {
+                width: 50px;
+                height: 50px;
+                background: #c3d9f0;
+                border: 2px solid #4a76a8;
+                border-radius: 50%;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .mobile-chat-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .mobile-chat-avatar span {
+                font-size: 1.3rem;
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-chat-info {
+                flex: 1;
+            }
+            
+            .mobile-chat-name {
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-chat-last {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+            }
+            
+            .mobile-chat-header {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+            
+            .mobile-chat-create {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                font-size: 1.5rem;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .mobile-dialog {
+                background: white;
+                border-radius: 12px;
+                padding: 1rem;
+            }
+            
+            .mobile-dialog-header {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+            
+            .mobile-dialog-back {
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                cursor: pointer;
+                color: #4a76a8;
+            }
+            
+            .mobile-dialog-user {
+                display: flex;
+                align-items: center;
+                gap: 0.8rem;
+                flex: 1;
+            }
+            
+            .mobile-dialog-avatar {
+                width: 40px;
+                height: 40px;
+                background: #c3d9f0;
+                border: 2px solid #4a76a8;
+                border-radius: 50%;
+                overflow: hidden;
+            }
+            
+            .mobile-dialog-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .mobile-dialog-avatar span {
+                display: flex;
+                width: 100%;
+                height: 100%;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.1rem;
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-dialog-name {
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-messages {
+                background: #f5f7f8;
+                border-radius: 8px;
+                padding: 1rem;
+                height: 350px;
+                overflow-y: auto;
+                margin: 1rem 0;
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .mobile-message {
+                max-width: 80%;
+                padding: 0.5rem 1rem;
+                border-radius: 8px;
+            }
+            
+            .mobile-message.incoming {
+                background: white;
+                border: 1px solid #d0d9e0;
+                align-self: flex-start;
+            }
+            
+            .mobile-message.outgoing {
+                background: #e1ebf7;
+                align-self: flex-end;
+            }
+            
+            .mobile-message-time {
+                font-size: 0.65rem;
+                color: #6f7d8c;
+                margin-top: 0.2rem;
+                text-align: right;
+            }
+            
+            .mobile-chat-input {
+                display: flex;
+                gap: 0.5rem;
+                margin-top: 1rem;
+            }
+            
+            .mobile-chat-input input {
+                flex: 1;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 20px;
+            }
+            
+            .mobile-chat-input button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                cursor: pointer;
+            }
+            
+            .mobile-friends-tabs {
+                display: flex;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+                background: white;
+                padding: 0.5rem;
+                border-radius: 30px;
+            }
+            
+            .mobile-friends-tab {
+                flex: 1;
+                text-align: center;
+                padding: 0.5rem;
+                cursor: pointer;
+                color: #6f7d8c;
+                border-radius: 20px;
+            }
+            
+            .mobile-friends-tab.active {
+                background: #4a76a8;
+                color: white;
+            }
+            
+            .mobile-friend-item {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                padding: 1rem;
+                background: white;
+                border-radius: 12px;
+                margin-bottom: 0.5rem;
+                cursor: pointer;
+            }
+            
+            .mobile-friend-avatar {
+                width: 50px;
+                height: 50px;
+                background: #c3d9f0;
+                border: 2px solid #4a76a8;
+                border-radius: 50%;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .mobile-friend-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            
+            .mobile-friend-avatar span {
+                font-size: 1.3rem;
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-friend-info {
+                flex: 1;
+            }
+            
+            .mobile-friend-name {
+                font-weight: bold;
+                color: #2a4e76;
+            }
+            
+            .mobile-friend-handle {
+                color: #6f7d8c;
+                font-size: 0.85rem;
+            }
+            
+            .mobile-friend-actions {
+                display: flex;
+                gap: 0.3rem;
+            }
+            
+            .mobile-friend-actions button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.3rem 0.8rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .mobile-friend-actions button.danger {
+                background: #a64242;
+            }
+            
+            .mobile-notification-item {
+                background: white;
+                padding: 1rem;
+                border-radius: 12px;
+                margin-bottom: 0.5rem;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+            
+            .mobile-notification-item.unread {
+                background: #e1ebf7;
+            }
+            
+            .mobile-notification-content {
+                flex: 1;
+            }
+            
+            .mobile-notification-time {
+                font-size: 0.7rem;
+                color: #6f7d8c;
+                margin-top: 0.3rem;
+            }
+            
+            .mobile-notification-clear {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.3rem 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .mobile-notifications-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+            }
+            
+            .mobile-notifications-header button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0.3rem 1rem;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .mobile-post-form {
+                display: flex;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+            }
+            
+            .mobile-post-form textarea {
+                flex: 1;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 8px;
+                resize: none;
+                min-height: 80px;
+            }
+            
+            .mobile-post-form button {
+                background: #4a76a8;
+                color: white;
+                border: none;
+                padding: 0 1rem;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+            
+            .mobile-modal {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 200;
+                align-items: center;
+                justify-content: center;
+            }
+            
+            .mobile-modal.active {
+                display: flex;
+            }
+            
+            .mobile-modal-content {
+                background: white;
+                border-radius: 16px;
+                width: 90%;
+                max-width: 400px;
+                padding: 1.5rem;
+                max-height: 80vh;
+                overflow-y: auto;
+            }
+            
+            .mobile-modal-content h3 {
+                color: #2a4e76;
+                margin-bottom: 1.5rem;
+            }
+            
+            .mobile-modal-field {
+                margin-bottom: 1.5rem;
+            }
+            
+            .mobile-modal-field label {
+                display: block;
+                margin-bottom: 0.5rem;
+                color: #2a4e76;
+                font-weight: bold;
+            }
+            
+            .mobile-modal-field input,
+            .mobile-modal-field textarea {
+                width: 100%;
+                padding: 0.7rem;
+                border: 1px solid #b3c1cf;
+                border-radius: 8px;
+            }
+            
+            .mobile-modal-buttons {
+                display: flex;
+                gap: 1rem;
+                justify-content: flex-end;
+                margin-top: 2rem;
+            }
+            
+            .mobile-modal-buttons button {
+                padding: 0.5rem 1.5rem;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            
+            .mobile-modal-save {
+                background: #4a76a8;
+                color: white;
+            }
+            
+            .mobile-modal-cancel {
+                background: #e7edf3;
+                color: #2a4e76;
+            }
+        }
+        
+        /* ========== АВТОРИЗАЦИЯ (общая) ========== */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #edeef0;
+            padding: 1rem;
+        }
+        
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .auth-header {
+            background: #4a76a8;
+            background: linear-gradient(to bottom, #5d8cbb, #3a6a9e);
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .auth-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid #e7edf3;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            color: #6f7d8c;
+            background: #f5f7f8;
+        }
+        
+        .auth-tab.active {
+            color: #4a76a8;
+            background: white;
+            font-weight: bold;
+            border-bottom: 2px solid #4a76a8;
+        }
+        
+        .auth-form {
+            padding: 1.5rem;
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .field {
+            margin-bottom: 1rem;
+        }
+        
+        .field input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #b3c1cf;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .name-fields {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .name-fields .field {
+            flex: 1;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: #4a76a8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        
+        .error-banner {
+            background: #fae1e1;
+            border: 1px solid #e1b9b9;
+            color: #a64242;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .success-banner {
+            background: #e1f5e1;
+            border: 1px solid #b9d9b9;
+            color: #2e7d32;
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .loading-indicator {
+            text-align: center;
+            padding: 2rem;
+            color: #6f7d8c;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- КОМПЬЮТЕРНАЯ ВЕРСИЯ -->
+    <div class="container" id="app-container" style="display: none;">
+        <!-- Здесь будет компьютерная версия -->
+    </div>
+    
+    <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
+    <div class="mobile-header" id="mobile-header" style="display: none;">
+        <div class="mobile-header-title">Свои</div>
+        <div class="mobile-header-search">
+            <input type="text" id="mobile-search-input" placeholder="ID...">
+            <button onclick="mobileSearch()">Найти</button>
+        </div>
+    </div>
+    
+    <div class="mobile-content" id="mobile-content" style="display: none;">
+        <!-- Профиль -->
+        <div class="mobile-section active" id="mobile-profile-section">
+            <div class="mobile-profile" id="mobile-profile"></div>
+            <div id="mobile-profile-posts"></div>
+        </div>
+        
+        <!-- Чаты -->
+        <div class="mobile-section" id="mobile-chats-section">
+            <div class="mobile-chat-header">
+                <h2 style="flex:1; text-align:center;">Чаты</h2>
+                <button class="mobile-chat-create" onclick="openMobileCreateGroup()">+</button>
+            </div>
+            <div id="mobile-chats-list"></div>
+            <div id="mobile-dialog" style="display: none;"></div>
+        </div>
+        
+        <!-- Лента -->
+        <div class="mobile-section" id="mobile-feed-section">
+            <h2 style="text-align:center; margin-bottom:1rem;">Лента постов</h2>
+            <div class="mobile-post-form">
+                <textarea id="mobile-post-input" placeholder="Что нового?" maxlength="240"></textarea>
+                <button onclick="publishMobilePost()">Опубликовать</button>
+            </div>
+            <div id="mobile-feed-list"></div>
+        </div>
+        
+        <!-- Друзья -->
+        <div class="mobile-section" id="mobile-friends-section">
+            <div class="mobile-friends-tabs">
+                <div class="mobile-friends-tab active" onclick="loadMobileFriends('my')">Мои</div>
+                <div class="mobile-friends-tab" onclick="loadMobileFriends('incoming')">Входящие</div>
+                <div class="mobile-friends-tab" onclick="loadMobileFriends('outgoing')">Исходящие</div>
+            </div>
+            <div id="mobile-friends-list"></div>
+        </div>
+        
+        <!-- Уведомления -->
+        <div class="mobile-section" id="mobile-notifications-section">
+            <div class="mobile-notifications-header">
+                <h2>Уведомления</h2>
+                <button onclick="clearMobileNotifications()">Очистить</button>
+            </div>
+            <div id="mobile-notifications-list"></div>
+        </div>
+    </div>
+    
+    <!-- Мобильная навигация -->
+    <div class="mobile-nav" id="mobile-nav" style="display: none;">
+        <div class="mobile-nav-item active" onclick="switchMobileTab('profile')">
+            <span class="mobile-nav-icon">👤</span>
+            <span class="mobile-nav-label">Я</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchMobileTab('chats')">
+            <span class="mobile-nav-icon">💬</span>
+            <span class="mobile-nav-label">Чаты</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchMobileTab('feed')">
+            <span class="mobile-nav-icon">📰</span>
+            <span class="mobile-nav-label">Лента</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchMobileTab('friends')">
+            <span class="mobile-nav-icon">👥</span>
+            <span class="mobile-nav-label">Друзья</span>
+        </div>
+        <div class="mobile-nav-item" onclick="switchMobileTab('notifications')">
+            <span class="mobile-nav-icon">🔔</span>
+            <span class="mobile-nav-label">Увед.</span>
+        </div>
+    </div>
+    
+    <!-- Модальные окна -->
+    <div class="mobile-modal" id="mobile-settings-modal">
+        <div class="mobile-modal-content">
+            <h3>Настройки профиля</h3>
+            <div class="mobile-modal-field">
+                <label>Имя</label>
+                <input type="text" id="mobile-edit-firstname">
+            </div>
+            <div class="mobile-modal-field">
+                <label>Фамилия</label>
+                <input type="text" id="mobile-edit-lastname">
+            </div>
+            <div class="mobile-modal-field">
+                <label>О себе</label>
+                <textarea id="mobile-edit-bio" maxlength="200"></textarea>
+            </div>
+            <div class="mobile-modal-field">
+                <label>Аватарка</label>
+                <input type="file" id="mobile-avatar-upload" accept="image/*">
+            </div>
+            <div class="mobile-modal-buttons">
+                <button class="mobile-modal-cancel" onclick="closeMobileSettings()">Отмена</button>
+                <button class="mobile-modal-save" onclick="saveMobileSettings()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mobile-modal" id="mobile-create-group-modal">
+        <div class="mobile-modal-content">
+            <h3>Создать группу</h3>
+            <div class="mobile-modal-field">
+                <label>Название группы</label>
+                <input type="text" id="mobile-group-name">
+            </div>
+            <div class="mobile-modal-buttons">
+                <button class="mobile-modal-cancel" onclick="closeMobileCreateGroup()">Отмена</button>
+                <button class="mobile-modal-save" onclick="createMobileGroup()">Создать</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- АВТОРИЗАЦИЯ -->
+    <div id="auth-wrapper" class="auth-wrapper">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>Свои</h1>
+                <p>Социальная сеть для своих</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login')">Вход</div>
+                <div class="auth-tab" onclick="switchAuthTab('register')">Регистрация</div>
+            </div>
+            
+            <div class="auth-form active" id="login-form">
+                <div class="error-banner" id="login-error"></div>
+                <div class="field">
+                    <input type="email" id="login-email" placeholder="Email">
+                </div>
+                <div class="field">
+                    <input type="password" id="login-password" placeholder="Пароль">
+                </div>
+                <button class="auth-btn" onclick="login()">Войти</button>
+            </div>
+            
+            <div class="auth-form" id="register-form">
+                <div class="error-banner" id="register-error"></div>
+                <div class="success-banner" id="register-success"></div>
+                
+                <div class="name-fields">
+                    <div class="field">
+                        <input type="text" id="reg-firstname" placeholder="Имя">
+                    </div>
+                    <div class="field">
+                        <input type="text" id="reg-lastname" placeholder="Фамилия">
+                    </div>
+                </div>
+                
+                <div class="field">
+                    <input type="text" id="reg-handle" placeholder="ID">
+                </div>
+                <div class="field">
+                    <input type="email" id="reg-email" placeholder="Email">
+                </div>
+                <div class="field">
+                    <input type="password" id="reg-password" placeholder="Пароль (минимум 6 символов)">
+                </div>
+                
+                <button class="auth-btn" onclick="register()">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Firebase конфиг
+        const firebaseConfig = {
+  apiKey: "AIzaSyCk-EwDbimdi3sIXXl32ti35d55B_HSd4U",
+  authDomain: "teksocial-76951.firebaseapp.com",
+  projectId: "teksocial-76951",
+  storageBucket: "teksocial-76951.firebasestorage.app",
+  messagingSenderId: "636184076897",
+  appId: "1:636184076897:web:db57a79bf0e33cd81fc020",
+  measurementId: "G-GYPTG3PZG9"
+};
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        
+        // Глобальные переменные
+        let currentUser = null;
+        let myFriends = [];
+        let mobileChatOpen = false;
+        let currentChatFriend = null;
+        
+        // Определение устройства
+        function isMobile() {
+            return window.innerWidth <= 768;
+        }
+        
+        // Переключение версий
+        function toggleVersion() {
+            if (currentUser) {
+                if (isMobile()) {
+                    document.getElementById('app-container').style.display = 'none';
+                    document.getElementById('mobile-content').style.display = 'block';
+                    document.getElementById('mobile-nav').style.display = 'flex';
+                    document.getElementById('mobile-header').style.display = 'flex';
+                } else {
+                    document.getElementById('app-container').style.display = 'flex';
+                    document.getElementById('mobile-content').style.display = 'none';
+                    document.getElementById('mobile-nav').style.display = 'none';
+                    document.getElementById('mobile-header').style.display = 'none';
+                }
+                document.getElementById('auth-wrapper').style.display = 'none';
+            } else {
+                document.getElementById('auth-wrapper').style.display = 'flex';
+            }
+        }
+        
+        window.addEventListener('resize', toggleVersion);
+        
+        // Переключение табов авторизации
+        window.switchAuthTab = function(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelector('[onclick="switchAuthTab(\'login\')"]').classList.add('active');
+                document.getElementById('login-form').classList.add('active');
+            } else {
+                document.querySelector('[onclick="switchAuthTab(\'register\')"]').classList.add('active');
+                document.getElementById('register-form').classList.add('active');
+            }
+        };
+        
+        // Переключение мобильных вкладок
+        window.switchMobileTab = function(tab) {
+            document.querySelectorAll('.mobile-nav-item').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.mobile-section').forEach(s => s.classList.remove('active'));
+            
+            const activeTab = document.querySelectorAll('.mobile-nav-item')[tab === 'profile' ? 0 : tab === 'chats' ? 1 : tab === 'feed' ? 2 : tab === 'friends' ? 3 : 4];
+            activeTab.classList.add('active');
+            
+            document.getElementById('mobile-' + tab + '-section').classList.add('active');
+            
+            // Загружаем данные
+            if (tab === 'profile') loadMobileProfile();
+            if (tab === 'chats') loadMobileChats();
+            if (tab === 'feed') loadMobileFeed();
+            if (tab === 'friends') loadMobileFriends('my');
+            if (tab === 'notifications') loadMobileNotifications();
+        };
+        
+        // Регистрация
+        window.register = async function() {
+            const firstName = document.getElementById('reg-firstname').value;
+            const lastName = document.getElementById('reg-lastname').value;
+            const handle = document.getElementById('reg-handle').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            
+            if (!firstName || !lastName || !handle || !email || !password) {
+                document.getElementById('register-error').style.display = 'block';
+                document.getElementById('register-error').textContent = 'Заполните все поля';
+                return;
+            }
+            
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                await user.sendEmailVerification();
+                
+                const userData = {
+                    uid: user.uid,
+                    firstName: firstName,
+                    lastName: lastName,
+                    fullName: firstName + ' ' + lastName,
+                    handle: handle,
+                    email: email,
+                    bio: '',
+                    friends: [],
+                    friendRequests: [],
+                    outgoingRequests: [],
+                    groups: [],
+                    avatar: null,
+                    emailVerified: false
+                };
+                
+                await db.collection('users').doc(user.uid).set(userData);
+                
+                document.getElementById('register-success').style.display = 'block';
+                document.getElementById('register-success').textContent = 'Регистрация успешна! Проверьте почту.';
+                
+                await auth.signOut();
+                
+            } catch (error) {
+                document.getElementById('register-error').style.display = 'block';
+                document.getElementById('register-error').textContent = error.message;
+            }
+        };
+        
+        // Вход
+        window.login = async function() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (error) {
+                document.getElementById('login-error').style.display = 'block';
+                document.getElementById('login-error').textContent = 'Неверный email или пароль';
+            }
+        };
+        
+        // Состояние авторизации
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                if (!user.emailVerified) {
+                    await auth.signOut();
+                    return;
+                }
+                
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                if (userDoc.exists) {
+                    currentUser = userDoc.data();
+                    currentUser.uid = user.uid;
+                    myFriends = currentUser.friends || [];
+                    
+                    toggleVersion();
+                    
+                    if (isMobile()) {
+                        loadMobileProfile();
+                        loadMobileChats();
+                        loadMobileFeed();
+                        loadMobileFriends('my');
+                        loadMobileNotifications();
+                    }
+                }
+            } else {
+                toggleVersion();
+            }
+        });
+        
+        // Мобильный профиль
+        async function loadMobileProfile() {
+            if (!currentUser) return;
+            
+            const profileDiv = document.getElementById('mobile-profile');
+            const postsDiv = document.getElementById('mobile-profile-posts');
+            
+            profileDiv.innerHTML = `
+                <div class="mobile-profile-row">
+                    <div class="mobile-profile-avatar">
+                        ${currentUser.avatar ? `<img src="${currentUser.avatar}">` : `<span>${currentUser.firstName?.charAt(0) || '?'}</span>`}
+                    </div>
+                    <div class="mobile-profile-info">
+                        <h2>${currentUser.firstName || ''} ${currentUser.lastName || ''}</h2>
+                        <div class="mobile-profile-handle">@${currentUser.handle || ''}</div>
+                        <div class="mobile-profile-actions">
+                            <button onclick="openMobileSettings()">Редактировать профиль</button>
+                        </div>
+                        <div class="mobile-profile-stats">
+                            <div class="mobile-profile-stat">
+                                <div class="mobile-profile-stat-value">${currentUser.friends?.length || 0}</div>
+                                <div class="mobile-profile-stat-label">друзей</div>
+                            </div>
+                            <div class="mobile-profile-stat">
+                                <div class="mobile-profile-stat-value">0</div>
+                                <div class="mobile-profile-stat-label">постов</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mobile-profile-bio ${!currentUser.bio ? 'empty' : ''}">
+                    ${currentUser.bio || 'Добавьте информацию о себе...'}
+                </div>
+            `;
+            
+            // Загружаем посты
+            const postsSnapshot = await db.collection('posts')
+                .where('userId', '==', currentUser.uid)
+                .orderBy('timestamp', 'desc')
+                .limit(10)
+                .get();
+            
+            let postsHtml = '';
+            postsSnapshot.forEach(doc => {
+                const post = doc.data();
+                postsHtml += createMobilePostHtml(post);
+            });
+            
+            postsDiv.innerHTML = postsHtml || '<div class="loading-indicator">Нет постов</div>';
+        }
+        
+        function createMobilePostHtml(post) {
+            return `
+                <div class="mobile-post">
+                    <div class="mobile-post-header">
+                        <div class="mobile-post-avatar">
+                            ${post.userAvatar ? `<img src="${post.userAvatar}">` : `<span>${post.userName?.charAt(0) || '?'}</span>`}
+                        </div>
+                        <span class="mobile-post-author">${post.userName || 'Пользователь'}</span>
+                        <span class="mobile-post-date">${new Date().toLocaleDateString()}</span>
+                    </div>
+                    <div class="mobile-post-text">${post.text || ''}</div>
+                    ${post.image ? `<div class="mobile-post-image"><img src="${post.image}"></div>` : ''}
+                    <div class="mobile-post-actions">
+                        <button class="mobile-like-btn">❤️ 0</button>
+                        <button class="mobile-comment-btn">💬 0</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Мобильные чаты
+        async function loadMobileChats() {
+            const chatsDiv = document.getElementById('mobile-chats-list');
+            chatsDiv.innerHTML = '<div class="loading-indicator">Загрузка...</div>';
+            
+            let html = '';
+            for (let friendId of myFriends) {
+                const friendDoc = await db.collection('users').doc(friendId).get();
+                if (friendDoc.exists) {
+                    const friend = friendDoc.data();
+                    html += `
+                        <div class="mobile-chat-item" onclick="openMobileChat('${friendId}')">
+                            <div class="mobile-chat-avatar">
+                                ${friend.avatar ? `<img src="${friend.avatar}">` : `<span>${friend.firstName?.charAt(0) || '?'}</span>`}
+                            </div>
+                            <div class="mobile-chat-info">
+                                <div class="mobile-chat-name">${friend.firstName} ${friend.lastName}</div>
+                                <div class="mobile-chat-last">Нажмите чтобы открыть чат</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            chatsDiv.innerHTML = html || '<div class="loading-indicator">У вас пока нет друзей</div>';
+        }
+        
+        window.openMobileChat = async function(friendId) {
+            currentChatFriend = friendId;
+            const dialogDiv = document.getElementById('mobile-dialog');
+            const chatsDiv = document.getElementById('mobile-chats-list');
+            
+            chatsDiv.style.display = 'none';
+            dialogDiv.style.display = 'block';
+            
+            const friendDoc = await db.collection('users').doc(friendId).get();
+            const friend = friendDoc.data();
+            
+            dialogDiv.innerHTML = `
+                <div class="mobile-dialog-header">
+                    <button class="mobile-dialog-back" onclick="closeMobileChat()">←</button>
+                    <div class="mobile-dialog-user">
+                        <div class="mobile-dialog-avatar">
+                            ${friend.avatar ? `<img src="${friend.avatar}">` : `<span>${friend.firstName?.charAt(0) || '?'}</span>`}
+                        </div>
+                        <span class="mobile-dialog-name">${friend.firstName} ${friend.lastName}</span>
+                    </div>
+                </div>
+                <div class="mobile-messages" id="mobile-messages"></div>
+                <div class="mobile-chat-input">
+                    <input type="text" id="mobile-message-input" placeholder="Сообщение...">
+                    <button onclick="sendMobileMessage()">➤</button>
+                </div>
+            `;
+            
+            loadMobileMessages(friendId);
+        };
+        
+        window.closeMobileChat = function() {
+            document.getElementById('mobile-chats-list').style.display = 'block';
+            document.getElementById('mobile-dialog').style.display = 'none';
+            currentChatFriend = null;
+        };
+        
+        async function loadMobileMessages(friendId) {
+            const messagesDiv = document.getElementById('mobile-messages');
+            if (!messagesDiv) return;
+            
+            const chatId = [currentUser.uid, friendId].sort().join('_');
+            
+            const snapshot = await db.collection('messages')
+                .doc(chatId)
+                .collection('chat')
+                .orderBy('timestamp')
+                .limit(50)
+                .get();
+            
+            let html = '';
+            snapshot.forEach(doc => {
+                const msg = doc.data();
+                const isMe = msg.senderId === currentUser.uid;
+                const time = msg.timestamp ? new Date(msg.timestamp.seconds * 1000).toLocaleTimeString() : '';
+                
+                html += `
+                    <div class="mobile-message ${isMe ? 'outgoing' : 'incoming'}">
+                        ${msg.text || ''}
+                        ${msg.image ? `<div><img src="${msg.image}" style="max-width:150px; border-radius:8px;"></div>` : ''}
+                        <div class="mobile-message-time">${time}</div>
+                    </div>
+                `;
+            });
+            
+            messagesDiv.innerHTML = html || 'Нет сообщений';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        window.sendMobileMessage = async function() {
+            if (!currentChatFriend) return;
+            
+            const input = document.getElementById('mobile-message-input');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const chatId = [currentUser.uid, currentChatFriend].sort().join('_');
+            
+            await db.collection('messages')
+                .doc(chatId)
+                .collection('chat')
+                .add({
+                    senderId: currentUser.uid,
+                    text: text,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            
+            input.value = '';
+            loadMobileMessages(currentChatFriend);
+        };
+        
+        // Мобильная лента
+        async function loadMobileFeed() {
+            const feedDiv = document.getElementById('mobile-feed-list');
+            feedDiv.innerHTML = '<div class="loading-indicator">Загрузка...</div>';
+            
+            const snapshot = await db.collection('posts')
+                .orderBy('timestamp', 'desc')
+                .limit(20)
+                .get();
+            
+            let html = '';
+            for (let doc of snapshot.docs) {
+                const post = doc.data();
+                html += createMobilePostHtml(post);
+            }
+            
+            feedDiv.innerHTML = html || 'Нет постов';
+        }
+        
+        window.publishMobilePost = async function() {
+            const text = document.getElementById('mobile-post-input').value.trim();
+            if (!text) return;
+            
+            await db.collection('posts').add({
+                userId: currentUser.uid,
+                userName: currentUser.fullName || `${currentUser.firstName} ${currentUser.lastName}`,
+                userAvatar: currentUser.avatar,
+                text: text,
+                likes: [],
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            
+            document.getElementById('mobile-post-input').value = '';
+            loadMobileFeed();
+        };
+        
+        // Мобильные друзья
+        window.loadMobileFriends = async function(tab) {
+            const listDiv = document.getElementById('mobile-friends-list');
+            listDiv.innerHTML = '<div class="loading-indicator">Загрузка...</div>';
+            
+            document.querySelectorAll('.mobile-friends-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[onclick="loadMobileFriends('${tab}')"]`).classList.add('active');
+            
+            if (tab === 'my') {
+                let html = '';
+                for (let friendId of myFriends) {
+                    const friendDoc = await db.collection('users').doc(friendId).get();
+                    if (friendDoc.exists) {
+                        const friend = friendDoc.data();
+                        html += `
+                            <div class="mobile-friend-item" onclick="viewProfile('${friendId}')">
+                                <div class="mobile-friend-avatar">
+                                    ${friend.avatar ? `<img src="${friend.avatar}">` : `<span>${friend.firstName?.charAt(0) || '?'}</span>`}
+                                </div>
+                                <div class="mobile-friend-info">
+                                    <div class="mobile-friend-name">${friend.firstName} ${friend.lastName}</div>
+                                    <div class="mobile-friend-handle">@${friend.handle}</div>
+                                </div>
+                                <div class="mobile-friend-actions">
+                                    <button onclick="event.stopPropagation(); openMobileChat('${friendId}')">Чат</button>
+                                    <button class="danger" onclick="event.stopPropagation(); removeFriend('${friendId}')">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                listDiv.innerHTML = html || 'У вас пока нет друзей';
+            }
+        };
+        
+        // Мобильные уведомления
+        async function loadMobileNotifications() {
+            const listDiv = document.getElementById('mobile-notifications-list');
+            listDiv.innerHTML = '<div class="loading-indicator">Загрузка...</div>';
+            
+            const snapshot = await db.collection('notifications')
+                .doc(currentUser.uid)
+                .collection('user_notifications')
+                .orderBy('timestamp', 'desc')
+                .limit(20)
+                .get();
+            
+            let html = '';
+            snapshot.forEach(doc => {
+                const notif = doc.data();
+                const time = notif.timestamp ? new Date(notif.timestamp.seconds * 1000).toLocaleString() : '';
+                
+                html += `
+                    <div class="mobile-notification-item ${notif.read ? '' : 'unread'}">
+                        <div class="mobile-notification-content">
+                            <strong>${notif.fromUserName}</strong> ${notif.text}
+                            <div class="mobile-notification-time">${time}</div>
+                        </div>
+                        <button class="mobile-notification-clear" onclick="deleteNotification('${doc.id}')">✕</button>
+                    </div>
+                `;
+            });
+            
+            listDiv.innerHTML = html || 'Нет уведомлений';
+        }
+        
+        window.clearMobileNotifications = async function() {
+            const snapshot = await db.collection('notifications')
+                .doc(currentUser.uid)
+                .collection('user_notifications')
+                .get();
+            
+            const batch = db.batch();
+            snapshot.forEach(doc => batch.delete(doc.ref));
+            await batch.commit();
+            
+            loadMobileNotifications();
+        };
+        
+        window.deleteNotification = async function(id) {
+            await db.collection('notifications')
+                .doc(currentUser.uid)
+                .collection('user_notifications')
+                .doc(id)
+                .delete();
+            loadMobileNotifications();
+        };
+        
+        // Мобильный поиск
+        window.mobileSearch = async function() {
+            const handle = document.getElementById('mobile-search-input').value.trim().toLowerCase();
+            if (!handle) return;
+            
+            const query = await db.collection('users').where('handle', '==', handle).get();
+            if (query.empty) {
+                alert('Пользователь не найден');
+                return;
+            }
+            
+            const user = query.docs[0].data();
+            viewProfile(user.uid);
+        };
+        
+        // Настройки
+        window.openMobileSettings = function() {
+            document.getElementById('mobile-edit-firstname').value = currentUser.firstName || '';
+            document.getElementById('mobile-edit-lastname').value = currentUser.lastName || '';
+            document.getElementById('mobile-edit-bio').value = currentUser.bio || '';
+            document.getElementById('mobile-settings-modal').classList.add('active');
+        };
+        
+        window.closeMobileSettings = function() {
+            document.getElementById('mobile-settings-modal').classList.remove('active');
+        };
+        
+        window.saveMobileSettings = async function() {
+            const firstName = document.getElementById('mobile-edit-firstname').value;
+            const lastName = document.getElementById('mobile-edit-lastname').value;
+            const bio = document.getElementById('mobile-edit-bio').value;
+            
+            await db.collection('users').doc(currentUser.uid).update({
+                firstName: firstName,
+                lastName: lastName,
+                fullName: firstName + ' ' + lastName,
+                bio: bio
+            });
+            
+            currentUser.firstName = firstName;
+            currentUser.lastName = lastName;
+            currentUser.fullName = firstName + ' ' + lastName;
+            currentUser.bio = bio;
+            
+            closeMobileSettings();
+            loadMobileProfile();
+        };
+        
+        // Группы
+        window.openMobileCreateGroup = function() {
+            document.getElementById('mobile-create-group-modal').classList.add('active');
+        };
+        
+        window.closeMobileCreateGroup = function() {
+            document.getElementById('mobile-create-group-modal').classList.remove('active');
+        };
+        
+        window.createMobileGroup = async function() {
+            const name = document.getElementById('mobile-group-name').value;
+            if (!name) return;
+            
+            await db.collection('groups').add({
+                name: name,
+                createdBy: currentUser.uid,
+                members: [currentUser.uid],
+                admins: [currentUser.uid]
+            });
+            
+            closeMobileCreateGroup();
+            alert('Группа создана');
+        };
+        
+        // Вспомогательные функции
+        window.viewProfile = function(userId) {
+            console.log('Просмотр профиля:', userId);
+        };
+        
+        window.removeFriend = async function(friendId) {
+            if (!confirm('Удалить из друзей?')) return;
+            
+            await db.collection('users').doc(currentUser.uid).update({
+                friends: firebase.firestore.FieldValue.arrayRemove(friendId)
+            });
+            
+            myFriends = myFriends.filter(id => id !== friendId);
+            loadMobileFriends('my');
+        };
+        
+        // Запуск
+        toggleVersion();
+    </script>
+</body>
+</html>
